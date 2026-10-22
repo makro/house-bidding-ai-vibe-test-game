@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160">
+  <g transform="translate(70, 90) rotate(-5)" fill="#ffffff" stroke="#000" stroke-width="2.5" stroke-linejoin="round">
+    <!-- Base -->
+    <rect x="-30" y="0" width="60" height="45" rx="4"/>
+    <!-- Roof -->
+    <polygon points="-35,0 0,-40 35,0"/>
+  </g>
+</svg>
