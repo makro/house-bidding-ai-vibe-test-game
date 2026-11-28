@@ -18,7 +18,7 @@
   justify-content: center;
   font-size: 20px;
   background: #5b21b6;
-  color: var(--bg);
+  color: #fff;
   border: none;
   border-radius: 0 8px 8px 0;
   cursor: pointer;
@@ -40,7 +40,7 @@
   &.open {
     width: 400px;
     background: #5b21b6;
-    color: var(--bg);
+    color: #fff;
   }
 }
 
@@ -150,14 +150,15 @@
 
 .zone {
   width: 100%;
-  border: 2px dashed var(--border);
+  border: 2px dashed #444;
   border-radius: 8px;
   padding: 8px;
+  background: transparent;
   transition: border-color 0.2s, background 0.2s;
 
   &.over {
     border-color: var(--accent);
-    background: var(--accent-bg);
+    background: rgba(170, 59, 255, 0.08);
   }
 }
 
@@ -175,13 +176,13 @@
   gap: 12px;
   padding: 4px;
   border-radius: 8px;
-  border: 2px solid transparent;
+  border: 2px solid #333;
   background: transparent;
 }
 
 .house-group-locked {
-  background: rgba(170, 59, 255, 0.06);
-  border: 4px solid var(--accent-border);
+  background: rgba(170, 59, 255, 0.08);
+  border: 4px dashed #555;
   box-shadow: 0 0 12px rgba(170, 59, 255, 0.15);
 }
 
@@ -198,15 +199,16 @@
   min-width: 170px;
   max-width: 170px;
   padding: 12px;
-  border: 2px dashed var(--border);
+  border: 2px dashed #444;
   border-radius: 8px;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
 
   &.over {
     border-color: var(--accent);
-    background: var(--accent-bg);
+    background: rgba(170, 59, 255, 0.08);
   }
 }
 
@@ -228,7 +230,7 @@
 .bidzone-empty {
   width: calc(100% - 24px);
   height: 150px;
-  border: 2px dashed var(--border);
+  border: 2px dashed #444;
   border-radius: 8px;
   opacity: 0.5;
 }
@@ -256,10 +258,10 @@
   font-size: 20px;
   font-weight: bold;
   text-align: center;
-  color: var(--accent);
+  color: #c084fc;
   border-radius: 8px;
-  background: rgba(170, 59, 255, 0.06);
-  border: 1px solid var(--accent-border);
+  background: rgba(170, 59, 255, 0.08);
+  border: 1px solid #555;
 }
 
 .draw-btn-playarea {
@@ -270,7 +272,7 @@
   font-weight: bold;
   border-radius: 12px;
   background: var(--accent);
-  color: var(--bg);
+  color: #fff;
   border: none;
   cursor: pointer;
   transition: opacity 0.2s, transform 0.1s;
@@ -295,7 +297,7 @@
 
 .zone-computer {
   border-color: #1a1a2e;
-  background: rgba(26, 26, 46, 0.04);
+  background: #000;
 
   &.over {
     border-color: var(--accent);
@@ -383,7 +385,7 @@
 
 .house-group-locked {
   background: rgba(170, 59, 255, 0.08);
-  border: 4px dashed var(--accent-border);
+  border: 4px dashed #c084fc;
   box-shadow: 0 0 12px rgba(170, 59, 255, 0.15);
 }
 
@@ -469,9 +471,9 @@
   justify-content: center;
   border-width: 4px;
   border-style: dashed;
-  border-color: var(--border);
+  border-color: #444;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.02);
+  background: transparent;
   pointer-events: none;
   user-select: none;
 }
@@ -487,6 +489,7 @@
   color: var(--accent);
   animation: draw-fade 1.5s ease-in forwards;
   pointer-events: none;
+  z-index: 10;
   white-space: nowrap;
 }
 
@@ -527,7 +530,7 @@
   font-size: 14px;
   border-radius: 6px;
   background: var(--accent);
-  color: var(--bg);
+  color: #fff;
   border: none;
   cursor: pointer;
   transition: opacity 0.2s;
@@ -631,7 +634,7 @@
   font-size: 14px;
   border-radius: 6px;
   background: var(--accent);
-  color: var(--bg);
+  color: #fff;
   border: none;
   cursor: pointer;
   transition: opacity 0.2s;
@@ -691,4 +694,9 @@
 
 .zone.playarea-bidding {
   border-color: #e67e22 !important;
+}
+
+.highlight-target {
+  border-color: #ffd32a !important;
+  box-shadow: 0 0 16px rgba(255, 211, 42, 0.4);
 }

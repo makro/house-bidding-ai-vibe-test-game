@@ -40,37 +40,30 @@ class Deck {
   }
 
   build() {
-    const houseColors = ['#1e90ff', '#48dbfb', '#0abde3', '#00d2d3', '#54a0ff',
-      '#5f27cd', '#341f97', '#8854d0', '#a29bfe', '#6c5ce7']
+    const houseColors = [
+      '#1e90ff', '#48dbfb', '#0abde3', '#00d2d3', '#54a0ff',
+      '#5f27cd', '#341f97', '#8854d0', '#a29bfe', '#6c5ce7'
+    ]
 
     for (let i = 1; i <= 10; i++) {
       const color = houseColors[(i - 1) % houseColors.length]
-      this.add('House', i, color)
-      this.add('House', i, color)
-      this.add('House', i, color)
+      for (let n = 0; n <= 3; n++) {
+        this.add('House', i, color)
+      }
     }
 
     // Money cards → action/money pile
     for (let i = 1; i <= 5; i++) {
-      this.add('Money', i, '#e67e22')
-      this.add('Money', i, '#e67e22')
-      this.add('Money', i, '#e67e22')
-      this.add('Money', i, '#e67e22')
-      this.add('Money', i, '#e67e22')
-      this.add('Money', i, '#e67e22')
-      this.add('Money', i, '#e67e22')
-      this.add('Money', i, '#e67e22')
-      this.add('Money', i, '#e67e22')
-      this.add('Money', i, '#e67e22')
+      for (let n = 0; n <= 10; n++) {
+        this.add('Money', i, '#e67e22')
+      }
     }
 
     const actionSubtypes = ['Block', 'Draw2', 'Steal', 'Joker']
     for (const subtype of actionSubtypes) {
-      this.add('Action', subtype, '#ff6b6b')
-      this.add('Action', subtype, '#ff6b6b')
-      this.add('Action', subtype, '#ff6b6b')
-      this.add('Action', subtype, '#ff6b6b')
-      this.add('Action', subtype, '#ff6b6b')
+      for (let n = 0; n <= 5; n++) {
+        this.add('Action', subtype, '#ff6b6b')
+      }
     }
 
     return this
@@ -127,7 +120,7 @@ function computeGroups(cards) {
   return result
 }
 
-function Zone({ label, cards, zoneIndex, draggedId, onCardDragStart, onCardDragOver, onCardDrop, onZoneDrop, housesGroups, isPlayarea, isComputerHand, isComputerHouses, playAreaCards, restartAvailable, ...rest }) {
+function Zone({ label, cards, zoneIndex, draggedId, highlightZone, onCardDragStart, onCardDragOver, onCardDrop, onZoneDrop, housesGroups, isPlayarea, isComputerHand, isComputerHouses, playAreaCards, restartAvailable, ...rest }) {
   const { gameState, onToggleReveal: onToggleRevealWrapper } = rest;
   const [isOver, setIsOver] = useState(false)
   const containerRef = useRef(null)
@@ -178,7 +171,7 @@ function Zone({ label, cards, zoneIndex, draggedId, onCardDragStart, onCardDragO
   if (housesGroups && (label === 'Player houses' || label === 'Computer houses')) {
     const realGroupsCount = housesGroups.filter(g => g.cards.length >= 1).length
     return (
-      <div className={`zone ${isOver ? 'over' : ''} ${isComputerHouses ? 'zone-computer' : ''}`}
+      <div className={`zone ${isOver ? 'over' : ''} ${isComputerHouses ? 'zone-computer' : ''} ${label === highlightZone ? 'highlight-target' : ''}`}
         ref={containerRef}
         onDragOver={handleZoneDragOver}
         onDragLeave={handleZoneDragLeave}
@@ -214,7 +207,7 @@ function Zone({ label, cards, zoneIndex, draggedId, onCardDragStart, onCardDragO
 
   // Render Computer hand with hidden/revealed cards
   if (isComputerHand) {
-    const { revealedComputerCards, onToggleReveal, globalRevealComputerCards } = rest;
+    const { revealedComputerCards, globalRevealComputerCards } = rest;
     const placeholderCount = Math.max(0, 5 - cards.length);
     return (
       <div className={`zone ${isOver ? 'over' : ''} zone-computer`}
@@ -242,7 +235,7 @@ function Zone({ label, cards, zoneIndex, draggedId, onCardDragStart, onCardDragO
               <div
                 key={card.id}
                 className={`card card-computer-back`}
-                style={{ borderColor: '#1a1a2e' }}
+                style={{ borderColor: '#1a1a2e', backgroundColor: '#000' }}
                 data-card-id={card.id}
                 onClick={() => {
                   if (onToggleRevealWrapper) onToggleRevealWrapper(card.id)
@@ -336,7 +329,7 @@ function Zone({ label, cards, zoneIndex, draggedId, onCardDragStart, onCardDragO
   }
 
   return (
-    <div className={`zone ${isOver ? 'over' : ''} ${rest.bidzone ? 'zone-bidzone' : ''} ${rest.buttonzone ? 'zone-buttonzone' : ''} ${isPlayarea && gameState === 'Bidding' ? 'playarea-bidding' : ''}`}
+    <div className={`zone ${isOver ? 'over' : ''} ${rest.bidzone ? 'zone-bidzone' : ''} ${rest.buttonzone ? 'zone-buttonzone' : ''} ${isPlayarea && gameState === 'Bidding' ? 'playarea-bidding' : ''} ${label === highlightZone ? 'highlight-target' : ''}`}
       ref={containerRef}
       onDragOver={handleZoneDragOver}
       onDragLeave={handleZoneDragLeave}
@@ -376,21 +369,29 @@ function Zone({ label, cards, zoneIndex, draggedId, onCardDragStart, onCardDragO
         </div>
       ) : (
         <div className="zone-cards">
-          {cards.map((card) => (
-            card ? (
-              <CardItem
-                key={card.id}
-                card={card}
-                isDragging={draggedId === card.id}
-                onDragStart={onCardDragStart}
-                onDragOver={onCardDragOver}
-                onDrop={onCardDrop}
-                zoneIndex={zoneIndex}
-                isAnimating={label === 'Player hand' && gameState === 'CounterComputer' && card.type === 'Action' && card.subtype === 'Block'}
-                grayedOut={gameState === 'Bidding' && card.type === 'Action' && ['Steal', 'Joker', 'Block'].includes(card.subtype)}
-              />
-            ) : null
-          ))}
+            {cards.map((card) => {
+              const isPlayerCardDisabled =
+                gameState === 'Draw' || gameState == 'ComputerPlay' || gameState == 'Victory' || gameState == 'Defeat' ||
+                (gameState === 'Bidding' && card.type === 'Action' && card.subtype !== 'Draw2') ||
+                (gameState === 'UserPlay' && ((card.type === 'Action' && card.subtype === 'Block') || card.type === 'Money')) ||
+                (gameState === 'CounterComputer' && (card.type === 'Money' || (card.type === 'Action' && card.subtype !== 'Block')))
+
+              return (
+                <CardItem
+                  key={card.id}
+                  card={card}
+                  isDragging={draggedId === card.id}
+                  onDragStart={onCardDragStart}
+                  onDragOver={onCardDragOver}
+                  onDrop={onCardDrop}
+                  zoneIndex={zoneIndex}
+                  isAnimating={label === 'Player hand' && gameState === 'CounterComputer' && card.type === 'Action' && card.subtype === 'Block'}
+                  grayedOut={isPlayerCardDisabled}
+                  isLocked={isPlayerCardDisabled}
+                />
+              )
+            })
+          }
           {label === 'Player hand' && Array.from({ length: 5 - cards.length }).map((_, i) => (
             <div key={`player-placeholder-${i}`} className="card-placeholder" style={{ opacity: 0.4 }} />
           ))}
@@ -421,7 +422,6 @@ function CardItem({ card, isDragging, onDragStart, onDragOver, onDrop, isLocked,
         backgroundPosition: 'center',
         position: 'relative',
       }}
-      draggable={!isLocked}
       data-card-id={card.id}
       onDragStart={(e) => !isLocked && onDragStart(e, card.id)}
       onDragOver={onDragOver}
@@ -482,6 +482,7 @@ function App() {
   })
 
   const [draggedId, setDraggedId] = useState(null)
+  const [highlightZone, setHighlightZone] = useState(null)
   const [targetedCard, setTargetedCard] = useState(null)
   const [cardAnimation, setCardAnimation] = useState(null)
   const [revealedComputerCards, setRevealedComputerCards] = useState(new Set())
@@ -499,6 +500,7 @@ function App() {
   const playareaCardTargetRef = useRef(null)
 
   const gameStates = ['Draw', 'Bidding', 'UserPlay', 'ComputerPlay', 'CounterComputer', 'Victory', 'Defeat']
+  const zoneNames = ['Computer hand', 'Computer houses', 'Playarea', 'Bidzone', 'Buttonzone', 'Player hand', 'Player houses']
   const [gameState, setGameState] = useState('Draw')
 
   // Shared end-state helper
@@ -748,15 +750,42 @@ function App() {
 
       return true;
     }
-    return false;
+    return false
+  }
+
+  // Shared: Block action during CounterComputer — clears playarea, stops timer, goes to ComputerPlay
+  function handleBlockDuringCounterComputer() {
+    setZones((prev) => {
+      const next = { ...prev }
+      next['Playarea'] = []
+      clearInterval(timerRef.current)
+      timerRef.current = null
+      timerRunningRef.current = false
+      setCountdown(0)
+      addGameLog('Player: Played Block — clearing playarea')
+      return next
+    })
+    setTimeout(() => setGameState('ComputerPlay'), 1)
   }
 
   function onCardDragStart(e, id) {
     setDraggedId(id)
+    let draggedCard = null
+    for (const name of zoneNames) {
+      const found = zones[name]?.find(c => c.id === id)
+      if (found) { draggedCard = found; break }
+    }
+    if (!draggedCard) {
+      setHighlightZone(null)
+      return
+    }
+    if (draggedCard.subtype === 'Joker') setHighlightZone('Player houses')
+    else if (draggedCard.subtype === 'Steal') setHighlightZone('Computer houses')
+    else setHighlightZone(null)
     e.dataTransfer.effectAllowed = 'move'
   }
 
-  function onCardDragOver(e) {
+   function onCardDragOver(e) {
     e.preventDefault()
     e.dataTransfer.dropEffect = 'move'
   }
@@ -764,10 +793,9 @@ function App() {
   function onCardDrop(e, targetZoneIndex, targetId) {
     if (!draggedId) return
 
-    const zoneNames = ['Computer hand', 'Computer houses', 'Playarea', 'Bidzone', 'Buttonzone', 'Player hand', 'Player houses']
-
     if (typeof targetZoneIndex !== 'number' || targetZoneIndex < 0 || targetZoneIndex >= zoneNames.length) {
       setDraggedId(null)
+      setHighlightZone(null)
       return
     }
 
@@ -824,15 +852,21 @@ function App() {
       if (gameState === 'Bidding') {
         if ((targetZone === 'Player houses' || targetZone === 'Computer houses') && draggedCard.type !== 'House') return prev
       }
-      // UserPlay: only Action cards to Playarea, Joker/Block to Player houses, Steal/House to Computer houses
-      if (gameState !== 'UserPlay') {
-        if (targetZone === 'Playarea') return prev
-        return prev
+      // CounterComputer: only Block into Playarea as counter
+      if (gameState === 'CounterComputer') {
+        if (draggedCard.subtype !== 'Block' || targetZone !== 'Playarea') return prev;
+      } else {
+        // UserPlay: only Action cards to Playarea, Joker/Block to Player houses, Steal/House to Computer houses
+        if (gameState !== 'UserPlay') return prev;
+
+        if (targetZone === 'Playarea' && !isDraw2) return prev;
+        // Never allow Steal or Joker into Playarea
+        if (targetZone === 'Playarea' && ['Steal', 'Joker'].includes(draggedCard.subtype)) return prev;
+        if (targetZone === 'Player houses' && !(isJoker || draggedCard.subtype === 'Block')) return prev;
+        // Block can only be played into Player houses during CounterComputer
+        if (targetZone === 'Player houses' && draggedCard.subtype === 'Block' && gameState !== 'CounterComputer') return prev;
+        if (targetZone === 'Computer houses' && !isSteal && draggedCard.type !== 'House') return prev;
       }
-      // UserPlay: only Action cards to Playarea, Joker/Block to Player houses, Steal/House to Computer houses
-      if (targetZone === 'Playarea' && !isDraw2) return prev
-      if (targetZone === 'Player houses' && !(isJoker || draggedCard.subtype === 'Block')) return prev
-      if (targetZone === 'Computer houses' && !isSteal && draggedCard.type !== 'House') return prev
 
       // === Step 2: Special case — Steal removes from game (no Zone state updates) ===
       if (isSteal && targetZone === 'Computer houses' && targetCard?.type === 'House') {
@@ -918,10 +952,11 @@ function App() {
         }
         setCardAnimation(draggedCard)
         setTimeout(() => setCardAnimation(null), 900)
-      }
-
-      // Place non-Draw2 cards into target zone
-      if (!isDraw2) {
+      } else if (draggedCard.subtype === 'Block' && gameState === 'CounterComputer') {
+        // Block during CounterComputer: use shared handler
+        handleBlockDuringCounterComputer()
+      } else {
+        // Place non-Draw2 cards into target zone
         next[targetZone] = [...(next[targetZone] || []), movedCard]
       }
 
@@ -942,13 +977,12 @@ function App() {
     })
 
     setDraggedId(null)
+    setHighlightZone(null)
   }
 
   // --------------------------------------------------------------------------------------------
   function onZoneDrop(e, zoneIndex) {
     if (!draggedId) return
-
-    const zoneNames = ['Computer hand', 'Computer houses', 'Playarea', 'Bidzone', 'Buttonzone', 'Player hand', 'Player houses']
 
     // Game state validation
     if (gameState === 'Draw') {
@@ -970,6 +1004,8 @@ function App() {
 
       // Playarea restrictions
       if (targetZone === 'Playarea') {
+        // Never allow Steal or Joker into Playarea
+        if (movedCard.type === 'Action' && ['Steal', 'Joker'].includes(movedCard.subtype)) return prev
         if (gameState === 'Draw') {
           if (movedCard.type !== 'Action') return prev
         } else if (gameState === 'Bidding') {
@@ -977,6 +1013,8 @@ function App() {
           if (movedCard.type !== 'Money' && !(movedCard.type === 'Action' && movedCard.subtype === 'Draw2')) return prev
         } else if (gameState === 'UserPlay') {
           if (movedCard.type !== 'Action') return prev
+          // Block is only allowed in Playarea during CounterComputer, nowhere else
+          if (movedCard.subtype === 'Block') return prev
         } else if (gameState === 'CounterComputer') {
           // Only allow Block cards to be dropped during CounterComputer
           if (movedCard.type !== 'Action' || movedCard.subtype !== 'Block') return prev
@@ -989,8 +1027,8 @@ function App() {
         if (gameState === 'Draw') {
           if (!(movedCard.type === 'Action' && movedCard.subtype === 'Joker')) return prev
         } else if (gameState === 'UserPlay') {
-          // Allow House cards, Joker to transform, and Block action in UserPlay
-          if (movedCard.type !== 'House' && !(movedCard.type === 'Action' && ['Joker', 'Block'].includes(movedCard.subtype))) return prev
+          // Block can no longer be played into Player houses during UserPlay
+          if (movedCard.type !== 'House' && !(movedCard.type === 'Action' && movedCard.subtype === 'Joker')) return prev
         } else {
           // Normal restriction: only house cards
           if (movedCard.type !== 'House') return prev
@@ -1086,16 +1124,9 @@ function App() {
         // Trigger draw2 overlay animation
         setCardAnimation(moved)
         setTimeout(() => setCardAnimation(null), 900)
-      } else if (targetZone === 'Playarea' && gameState === 'CounterComputer' && moved?.subtype === 'Block') {
-        // Block during CounterComputer: clear playarea, stop timer, go to ComputerPlay
-        addGameLog('Player: Played Block — clearing playarea')
-        next[targetZone] = []
-
-        clearInterval(timerRef.current)
-        timerRef.current = null
-        timerRunningRef.current = false
-        setCountdown(0)
-        setTimeout(() => setGameState('ComputerPlay'), 1)
+      } else if (moved.subtype === 'Block' && gameState === 'CounterComputer') {
+        // Block during CounterComputer: use shared handler
+        handleBlockDuringCounterComputer()
       } else {
         // Only place the card if it's NOT being removed from play
         targetCards.push(moved)
@@ -1119,6 +1150,7 @@ function App() {
     })
 
     setDraggedId(null)
+    setHighlightZone(null)
   }
 
   function drawCard() {
@@ -1378,7 +1410,6 @@ function App() {
   function toggleSidebar() {
     setSidebarOpen(prev => !prev)
   }
-  const zoneNames = ['Computer hand', 'Computer houses', 'Playarea', 'Bidzone', 'Buttonzone', 'Player hand', 'Player houses']
 
   const playerHousesGroups = computeGroups(zones['Player houses'])
   const computerHousesGroups = computeGroups(zones['Computer houses'])
@@ -1436,7 +1467,7 @@ function App() {
       <div className="app-container">
         <div className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
           <div className="sidebar-content">
-            <h2 style={{ fontSize: '28px', fontWeight: 'bold', marginBottom: '16px', lineHeight: 1.3, textAlign: 'center', textShadow: '0 10px 10px rgba(0,0,0,0.8)' }}>
+            <h2 style={{ fontSize: '28px', fontWeight: 'bold', marginBottom: '16px', lineHeight: 1.3, textAlign: 'center', textShadow: '0 10px 10px rgba(0,0,0,0.8)', color: '#fff' }}>
               House Bidding<br />AI Vibe Demo Game
             </h2>
             <label className="game-state-label">Game State:</label>
@@ -1516,6 +1547,7 @@ function App() {
                         cards={zones['Playarea']}
                         zoneIndex={zoneNames.indexOf('Playarea')}
                         draggedId={draggedId}
+                        highlightZone={highlightZone}
                         housesGroups={undefined}
                         isPlayarea={true}
                         isComputerHand={false}
@@ -1538,6 +1570,7 @@ function App() {
                       cards={zones['Buttonzone']}
                       zoneIndex={zoneNames.indexOf('Buttonzone')}
                       draggedId={draggedId}
+                      highlightZone={highlightZone}
                       housesGroups={undefined}
                       isPlayarea={false}
                       isComputerHand={false}
@@ -1567,6 +1600,7 @@ function App() {
                   cards={zones[name]}
                   zoneIndex={i}
                   draggedId={draggedId}
+                  highlightZone={highlightZone}
                   housesGroups={name === 'Player houses' ? playerHousesGroups : name === 'Computer houses' ? computerHousesGroups : undefined}
                   isPlayarea={false}
                   isComputerHand={name === 'Computer hand'}
